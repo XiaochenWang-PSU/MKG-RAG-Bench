@@ -51,6 +51,11 @@ from PIL import Image
 from sentence_transformers import SentenceTransformer
 from tqdm import tqdm
 
+# Image map used to resolve corpus head images (IID -> Image_Path). run_retr.sh / run_rag.sh
+# export these; the defaults match download_data.sh, run from the repository root.
+DEFAULT_IMAGE_MAP = os.environ.get("MKG_M_IMAGE_MAP", "MKG-RAG-BENCH-M/image_mapping.csv")
+DEFAULT_IMAGE_MAP_PREFIX = os.environ.get("MKG_M_IMAGE_MAP_PREFIX", "MKG-RAG-BENCH-M/")
+
 # BLIP captioning (CaptionRetriever)
 try:
     from transformers import BlipProcessor, BlipForConditionalGeneration
@@ -92,7 +97,7 @@ def _load_image_mapping_csv(
     *,
     iid_col: str = "IID",
     image_path_col: str = "Image_Path",
-    prefix: str = "/data/xiaochen/",
+    prefix: str = DEFAULT_IMAGE_MAP_PREFIX,
 ) -> Dict[str, str]:
     """
     image_mapping.csv:
@@ -160,8 +165,8 @@ class BaseRetriever:
         retrieval_dataset: List[Tuple[str, str, str]],
         entity2text: Dict[str, str],
         relation2text: Dict[str, str],
-        image_map_path: str = "/data/xiaochen/MedMKG_huggingface/image_mapping.csv",
-        image_map_prefix: str = "/data/xiaochen/",
+        image_map_path: str = DEFAULT_IMAGE_MAP,
+        image_map_prefix: str = DEFAULT_IMAGE_MAP_PREFIX,
         device: Optional[str] = None,
         clip_max_len: int = 77,
         model_name: str = "clip-ViT-B-32",
@@ -298,8 +303,8 @@ class SimpleTextRetriever(BaseRetriever):
             entity2text=entity2text,
             relation2text=relation2text,
             model_name=model_name,
-            image_map_path=kwargs.get("image_map_path", "/data/xiaochen/MedMKG_huggingface/image_mapping.csv"),
-            image_map_prefix=kwargs.get("image_map_prefix", "/data/xiaochen/"),
+            image_map_path=kwargs.get("image_map_path", DEFAULT_IMAGE_MAP),
+            image_map_prefix=kwargs.get("image_map_prefix", DEFAULT_IMAGE_MAP_PREFIX),
             device=kwargs.get("device"),
             clip_max_len=kwargs.get("clip_max_len", 77),
         )
@@ -390,8 +395,8 @@ class SimpleMultimodalRetriever(BaseRetriever):
             entity2text=entity2text,
             relation2text=relation2text,
             model_name=model_name,
-            image_map_path=kwargs.get("image_map_path", "/data/xiaochen/MedMKG_huggingface/image_mapping.csv"),
-            image_map_prefix=kwargs.get("image_map_prefix", "/data/xiaochen/"),
+            image_map_path=kwargs.get("image_map_path", DEFAULT_IMAGE_MAP),
+            image_map_prefix=kwargs.get("image_map_prefix", DEFAULT_IMAGE_MAP_PREFIX),
             device=kwargs.get("device"),
             clip_max_len=kwargs.get("clip_max_len", 77),
         )
@@ -548,8 +553,8 @@ class MMAnchorRetriever(BaseRetriever):
             entity2text=entity2text,
             relation2text=relation2text,
             model_name=model_name,
-            image_map_path=kwargs.get("image_map_path", "/data/xiaochen/MedMKG_huggingface/image_mapping.csv"),
-            image_map_prefix=kwargs.get("image_map_prefix", "/data/xiaochen/"),
+            image_map_path=kwargs.get("image_map_path", DEFAULT_IMAGE_MAP),
+            image_map_prefix=kwargs.get("image_map_prefix", DEFAULT_IMAGE_MAP_PREFIX),
             device=kwargs.get("device"),
             clip_max_len=clip_max_len,
         )
@@ -741,8 +746,8 @@ class CaptionRetriever(BaseRetriever):
             entity2text=entity2text,
             relation2text=relation2text,
             model_name=model_name,
-            image_map_path=kwargs.get("image_map_path", "/data/xiaochen/MedMKG_huggingface/image_mapping.csv"),
-            image_map_prefix=kwargs.get("image_map_prefix", "/data/xiaochen/"),
+            image_map_path=kwargs.get("image_map_path", DEFAULT_IMAGE_MAP),
+            image_map_prefix=kwargs.get("image_map_prefix", DEFAULT_IMAGE_MAP_PREFIX),
             device=kwargs.get("device"),
             clip_max_len=kwargs.get("clip_max_len", 77),
         )

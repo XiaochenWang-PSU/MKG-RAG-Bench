@@ -23,10 +23,11 @@ markg-experiment-reproducible/
 ├── scripts/                         # Shell scripts for running experiments
 │   ├── run_retrieval.sh            # Run retrieval evaluation
 │   └── run_generation.sh           # Run RAG generation
-├── MKG-RAG-BENCH-G/               # Data directory (user provides data here)
-│   ├── train/                      # Training data (optional)
-│   ├── val/                        # Validation data (optional)
-│   └── test/                       # Test data (required)
+├── v2/                             # Benchmark data, v2 (default)
+│   ├── train/                      # Training data
+│   ├── valid/                      # Validation data
+│   └── test/                       # Test data
+├── archive/v1/                     # Original v1 release (same layout)
 ├── requirements.txt                # Python dependencies
 ├── README.md                       # This file
 └── cache_embeddings/               # Auto-created: embedding caches (optional)
@@ -54,7 +55,7 @@ pip install -r requirements.txt
 
 ### 2. Prepare Your Data
 
-Place your data in the `MKG-RAG-BENCH-G/` directory. The expected format for each split (train/val/test) includes:
+The benchmark data is in `v2/` (the original v1 release is kept in `archive/v1/`). Each split (train/valid/test) includes:
 
 #### Query Files (`.jsonl`)
 - `mm_queries.jsonl` - Multimodal queries
@@ -100,8 +101,8 @@ qid\tdoc_id\trelevance
 
 ### 3. Prepare Image Files (if using multimodal retrieval)
 
-- Add images to a folder (e.g., `images_subset_kg/`)
-- Images should be organized as:
+- Run `bash download_data.sh g` from the repository root to download the benchmark images into `images_subset_kg/` (the default `IMAGE_ROOT`)
+- Images are organized as:
   - `images_subset_kg/{entity_id}.jpg` for direct entity images
   - OR `images_subset_kg/{entity_id}/image1.jpg` for folder-based organization
 
@@ -116,7 +117,7 @@ cd /path/to/markg-experiment-reproducible
 bash scripts/run_retrieval.sh
 
 # Custom configuration
-DATA_DIR=./MKG-RAG-BENCH-G/val bash scripts/run_retrieval.sh
+DATA_DIR=./v2/valid bash scripts/run_retrieval.sh
 
 # With custom evaluation metrics
 KS="5,10,20" bash scripts/run_retrieval.sh
@@ -126,7 +127,7 @@ KS="5,10,20" bash scripts/run_retrieval.sh
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `DATA_DIR` | `MKG-RAG-BENCH-G/test` | Path to data directory |
+| `DATA_DIR` | `v2/test` | Path to data directory |
 | `MODEL_NAME` | `clip-ViT-B-32` | Embedding model for retrievers |
 | `BATCH_SIZE` | `32` | Batch size for encoding |
 | `KS` | `5,10,20,50,100` | Evaluation metrics @K |
@@ -144,7 +145,7 @@ export OPENAI_API_KEY="your-key-here"
 bash scripts/run_generation.sh
 
 # Custom configuration
-DATA_DIR=./MKG-RAG-BENCH-G/val RAG_TOP_K=10 bash scripts/run_generation.sh
+DATA_DIR=./v2/valid RAG_TOP_K=10 bash scripts/run_generation.sh
 
 # With specific LLM model
 LLM_MODEL="gpt-4o" bash scripts/run_generation.sh
@@ -154,7 +155,7 @@ LLM_MODEL="gpt-4o" bash scripts/run_generation.sh
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `DATA_DIR` | `MKG-RAG-BENCH-G/test` | Path to data directory |
+| `DATA_DIR` | `v2/test` | Path to data directory |
 | `MODEL_NAME` | `clip-ViT-B-32` | Embedding model for retrievers |
 | `RAG_TOP_K` | `5` | Number of documents to retrieve |
 | `LLM_MODEL` | `gpt-5` | LLM model to use for generation |
@@ -201,7 +202,7 @@ rag_outputs/
 ### Example 1: Evaluate on validation set with fewer metrics
 
 ```bash
-DATA_DIR=./MKG-RAG-BENCH-G/val \
+DATA_DIR=./v2/valid \
 KS="10,50" \
 BATCH_SIZE=64 \
 bash scripts/run_retrieval.sh
@@ -265,7 +266,7 @@ python -c "from openai import OpenAI; OpenAI().models.list()"
 ### Issue: Data files not found
 **Solution**: Verify the exact file paths:
 ```bash
-ls -la MKG-RAG-BENCH-G/test/
+ls -la v2/test/
 # Should show: mm_queries.jsonl, mm_corpus.jsonl, mm_qrels.tsv, etc.
 ```
 

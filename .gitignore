@@ -1,0 +1,6 @@
+# Downloaded images (download_data.sh). MIMIC-CXR-JPG images must not be redistributed.
+MKG-RAG-BENCH-M/physionet.org/
+MKG-RAG-BENCH-M/missing_m_images.txt
+MKG-RAG-BENCH-G/images_subset_kg/
+MKG-RAG-BENCH-G/images_subset_kg_infer/
+MKG-RAG-BENCH-G/.download/

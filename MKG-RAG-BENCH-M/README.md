@@ -8,18 +8,20 @@ Self-contained code for reproducing retrieval and RAG generation results on the 
 
 ```
 MKG-RAG-BENCH-M-eval/
-├── MKG-RAG-BENCH-M/              # Benchmark data (place your splits here)
-│   ├── train/
-│   │   ├── mm_queries.jsonl
-│   │   ├── mm_corpus.jsonl
-│   │   ├── mm_qrels.tsv
-│   │   ├── text_queries.jsonl
-│   │   ├── text_corpus.jsonl
-│   │   └── text_qrels.tsv
-│   ├── val/
-│   │   └── (same files as train/)
-│   ├── test/
-│   │   └── (same files as train/)
+├── MKG-RAG-BENCH-M/              # Benchmark data
+│   ├── v2/                       # v2 splits (default)
+│   │   ├── train/
+│   │   │   ├── mm_queries.jsonl
+│   │   │   ├── mm_corpus.jsonl
+│   │   │   ├── mm_qrels.tsv
+│   │   │   ├── text_queries.jsonl
+│   │   │   ├── text_corpus.jsonl
+│   │   │   └── text_qrels.tsv
+│   │   ├── val/
+│   │   │   └── (same files as train/)
+│   │   └── test/
+│   │       └── (same files as train/)
+│   ├── archive/v1/               # Original v1 release (same layout)
 │   └── image_mapping.csv         # IID -> Image_Path (relative or absolute)
 ├── main.py                       # Retrieval-only evaluation
 ├── rag.py                        # RAG (retrieve + generate) evaluation
@@ -47,15 +49,15 @@ Each split directory must contain six files:
 | `text_corpus.jsonl` | Text-only corpus (same schema, no `image_path` required) |
 | `text_qrels.tsv` | Relevance judgements for text queries |
 
-`image_mapping.csv` maps entity IDs (`IID`) to image paths (`Image_Path`):
+`image_mapping.csv` (included) maps image IDs (`IID`) to MIMIC-CXR-JPG paths (`Image_Path`):
 
 ```csv
 IID,Image_Path
-I50978146,images/I50978146.jpg
+I50978146,physionet.org/files/mimic-cxr-jpg/2.0.0/files/p16/p16729700/s50978146/25b0227d-c1104195-aedf3669-25ac3326-bfa887ae.jpg
 ...
 ```
 
-If `Image_Path` is relative, it will be joined with `IMAGE_MAP_PREFIX` (default `MKG-RAG-BENCH-M/`).
+If `Image_Path` is relative, it will be joined with `IMAGE_MAP_PREFIX` (default `MKG-RAG-BENCH-M/`). To download the images to exactly these paths, run `bash download_data.sh m` from the repository root (this needs your own credentialed PhysioNet account; see the top-level README).
 
 ---
 
@@ -87,7 +89,7 @@ Key environment variables (all optional — defaults shown in parentheses):
 
 | Variable | Default | Description |
 |---|---|---|
-| `DATA_DIR` | `MKG-RAG-BENCH-M/test` | Path to the split to evaluate |
+| `DATA_DIR` | `MKG-RAG-BENCH-M/v2/test` | Path to the split to evaluate |
 | `IMAGE_MAP_PATH` | `MKG-RAG-BENCH-M/image_mapping.csv` | Image mapping CSV |
 | `IMAGE_MAP_PREFIX` | `MKG-RAG-BENCH-M/` | Prefix prepended to relative image paths |
 | `MODEL_NAME` | `clip-ViT-B-32` | CLIP/SentenceTransformer encoder |
@@ -100,7 +102,7 @@ Key environment variables (all optional — defaults shown in parentheses):
 Example — evaluate on the **val** split with a smaller batch size:
 
 ```bash
-DATA_DIR=MKG-RAG-BENCH-M/val BATCH_SIZE=32 bash run_retr.sh
+DATA_DIR=MKG-RAG-BENCH-M/v2/val BATCH_SIZE=32 bash run_retr.sh
 ```
 
 Metrics reported: **NDCG@K**, **Precision@K**, **Recall@K** for each K in `KS`, across three splits:
@@ -157,7 +159,7 @@ Enable/disable retrievers by editing the `retrievers=(...)` array in the shell s
 
 ```bash
 python main.py \
-  --data_dir MKG-RAG-BENCH-M/test \
+  --data_dir MKG-RAG-BENCH-M/v2/test \
   --retriever MMAnchorRetriever \
   --ks 5,10,20,50,100 \
   --model_name clip-ViT-B-32 \
@@ -169,7 +171,7 @@ python main.py \
 
 ```bash
 python rag.py \
-  --data_dir MKG-RAG-BENCH-M/test \
+  --data_dir MKG-RAG-BENCH-M/v2/test \
   --retriever MMAnchorRetriever \
   --rag_top_k 5 \
   --llm_model gpt-4o \

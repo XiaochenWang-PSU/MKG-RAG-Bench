@@ -718,7 +718,7 @@ def evaluate_dataset(
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
 
-    default_data_dir = Path("MKG-RAG-BENCH-M/test")
+    default_data_dir = Path("MKG-RAG-BENCH-M/v2/test")
     p.add_argument("--data_dir", type=Path, default=default_data_dir)
 
     # optional overrides; filled after parse

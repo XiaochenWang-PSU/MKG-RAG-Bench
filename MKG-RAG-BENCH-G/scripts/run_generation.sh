@@ -19,7 +19,7 @@ PROJECT_ROOT="$(dirname "${SCRIPT_DIR}")"
 # Paths (edit if needed)
 # ----------------------------
 # Data directory containing *_queries.jsonl, *_corpus.jsonl, *_qrels.tsv files
-DATA_DIR="${DATA_DIR:-${PROJECT_ROOT}/MKG-RAG-BENCH-G/test}"
+DATA_DIR="${DATA_DIR:-${PROJECT_ROOT}/v2/test}"
 
 MM_QUERIES="${MM_QUERIES:-${DATA_DIR}/mm_queries.jsonl}"
 MM_CORPUS="${MM_CORPUS:-${DATA_DIR}/mm_corpus.jsonl}"

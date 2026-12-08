@@ -13,7 +13,7 @@ export CUDA_MODULE_LOADING=LAZY
 # DATA_DIR points to one split of the benchmark.
 # Each split dir must contain: mm_queries.jsonl, mm_corpus.jsonl, mm_qrels.tsv
 #                              text_queries.jsonl, text_corpus.jsonl, text_qrels.tsv
-DATA_DIR="${DATA_DIR:-MKG-RAG-BENCH-M/test}"   # change to train/val/test as needed
+DATA_DIR="${DATA_DIR:-MKG-RAG-BENCH-M/v2/test}"   # change to train/val/test as needed
 
 MM_QUERIES="${MM_QUERIES:-${DATA_DIR}/mm_queries.jsonl}"
 MM_CORPUS="${MM_CORPUS:-${DATA_DIR}/mm_corpus.jsonl}"
@@ -27,6 +27,7 @@ TEXT_QRELS="${TEXT_QRELS:-${DATA_DIR}/text_qrels.tsv}"
 # Place image_mapping.csv inside MKG-RAG-BENCH-M/ or override with IMAGE_MAP_PATH.
 IMAGE_MAP_PATH="${IMAGE_MAP_PATH:-MKG-RAG-BENCH-M/image_mapping.csv}"
 IMAGE_MAP_PREFIX="${IMAGE_MAP_PREFIX:-MKG-RAG-BENCH-M/}"
+export MKG_M_IMAGE_MAP="${IMAGE_MAP_PATH}" MKG_M_IMAGE_MAP_PREFIX="${IMAGE_MAP_PREFIX}"
 
 # Embedding caches (created automatically on first run)
 CACHE_DIR="${CACHE_DIR:-cache_embeddings}"
